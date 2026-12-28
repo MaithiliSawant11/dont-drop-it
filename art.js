@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {ground,height} from './sim.js'
+import {ground,height,obstacleX} from './sim.js'
 const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,alpha:true})
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,4.5,-4.5,.1,120)
 const navy=0x222047,ivory=0xfff6df,red=0xff345f,yellow=0xffb817,pink=0xff96c1,green=0x1cbc94
@@ -162,6 +162,35 @@ export function build(s,outfit){
  let h=ground(s,o.x+j/4)
  box(world,o.x+j/4,h/2-.015,0,.253,h+.03,2.55,0xee9054,0)
  }
+ }else if(o.kind==='h'){
+ const honey=group(world,o.x,0,0)
+ ball(honey,0,.015,0,1.07,.054,1.25,0xf0780c)
+ ball(honey,0,.046,0,.92,.048,1.12,0xffb315)
+ for(let j of [-1,1]){
+ ball(honey,j*.76,.036,j*.84,.32,.05,.36,0xff9f00)
+ ball(honey,j*.48,.09,j*.41,.17,.016,.081,ivory)
+ }
+ for(let i=0;i<3;i++)ball(honey,i*.29-.28,.09,.79,.073,.071,.071,0xffe238)
+ }else if(o.kind==='d'){
+ const axle=group(world,o.x,.36,0)
+ disc(axle,0,0,0,.36,1.96,0x7935d8).rotation.x=Math.PI/2
+ for(let j of [-1,1])disc(axle,0,0,.79*j,.367,.12,yellow).rotation.x=Math.PI/2
+ disc(axle,0,0,1,.33,.05,navy).rotation.x=Math.PI/2
+ for(let j=0;j<3;j++){
+ const spoke=group(axle)
+ spoke.rotation.z=j*2*Math.PI/3
+ box(spoke,0,.15,1.045,.107,.22,.04,yellow)
+ }
+ platforms.push([o,axle])
+ }else if(o.kind==='g'){
+ box(world,o.x,.015,0,.86,.07,2.23,navy)
+ const posts=group(world,o.x,0,0)
+ for(let j=-1;j<=1;j++){
+ disc(posts,0,.5,j*.7,.278,1,0x134cca)
+ disc(posts,0,.67,j*.7,.285,.24,ivory)
+ disc(posts,0,.98,j*.7,.285,.08,yellow)
+ }
+ platforms.push([o,posts])
  }else if(o.kind==='w'){
  let fan=group(world,o.x,1.13,-1.86)
  box(world,o.x,.54,-1.86,.16,1.13,.24,navy)
@@ -194,11 +223,11 @@ export function paint(s,time,hero,fall=0){
  if(lastW!==w||lastH!==h){
  lastW=w;lastH=h;renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,1700/w));renderer.setSize(w,h,false)
  }
- let ratio=w/h,view=hero?Math.max(5.9,10.5/ratio):Math.max(7.4,13/ratio)
+ let ratio=w/h,view=hero?Math.max(5.9,10.5/ratio):Math.max(6.85,12.15/ratio)
  camera.left=-view*ratio/2;camera.right=-camera.left;camera.top=view/2;camera.bottom=-camera.top;camera.updateProjectionMatrix()
- const focus=s.x+(hero?-view*ratio*.196:2.16)
+ const focus=s.x+(hero?-view*ratio*.196:1.96)
  camera.position.set(focus+(hero?3:1.2),hero?7:8.1,21)
- camera.lookAt(focus,hero?1.49:1.94,0)
+ camera.lookAt(focus,hero?1.49:2.03,0)
  const bob=hero?Math.sin(time*3)*.06:0
  const [a,b]=s.p,tilt=hero?.075*Math.cos(time*2):s.angle
  cast.forEach((c,i)=>{
@@ -233,7 +262,12 @@ export function paint(s,time,hero,fall=0){
  if(water)water.rotation.z=s.slosh*.4
  if(baby)baby.rotation.z=.2*s.stress
  if(s.job===3)parcel.scale.y=1-.45*s.t/s.limit
- for(let [o,m] of platforms)m.scale.y=height(o,s.t)
+ for(let [o,m] of platforms){
+ if(o.kind==='d'){
+ m.position.x=obstacleX(o,s.t)
+ m.rotation.z=(o.x-m.position.x)/.36
+ }else m.scale.y=Math.max(.001,height(o,s.t))
+ }
  for(let fan of decor)fan.rotation.z=time*4
  renderer.render(scene,camera)
 }

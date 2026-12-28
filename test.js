@@ -1,11 +1,11 @@
-import {create,step,height} from './sim.js'
+import {create,step,height,obstacleX} from './sim.js'
 import assert from 'node:assert/strict'
 for(let duo of [false,true]){
  let failed=[],total=0
  for(let i=0;i<50;i++){
  const s=create(i,duo)
  for(let f=0;f<3000&&!s.end;f++){
- const c=s.p.map(p=>({dir:1,jump:p.ground&&s.obs.some(o=>height(o,s.t)&&o.x-p.x>1&&o.x-p.x<1.42)}))
+ const c=s.p.map(p=>({dir:1,jump:p.ground&&s.obs.some(o=>(height(o,s.t)||o.kind==='g')&&obstacleX(o,s.t)-p.x>1&&obstacleX(o,s.t)-p.x<1.42)}))
  step(s,duo?c:[c[1]])
  }
  if(s.stars)assert.equal(s.stars,3)

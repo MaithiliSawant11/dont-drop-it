@@ -1,5 +1,9 @@
 # Don't Drop It!
 
+## Version 1.1
+
+All 50 routes have longer finishes, with 345 obstacles in total. Purple drums roll back and forth. Jump blue posts or wait for them to retract. Honey slows each courier independently, so coordinate jumps. The camera is closer and the courier prompts distinguish left and right. Existing local stars are retained on the same web origin.
+
 A 3D delivery game by Maithili Sawant · Leisure Play
 
 Two couriers, one tray and 50 fragile deliveries. Get the centre of the tray over the checkered line with both couriers on the ground. Jump just before your feet reach each striped barrier. Keep moving after a jump so the tray settles. If you get stuck at a barrier, hold forward and jump again.

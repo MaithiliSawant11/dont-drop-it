@@ -1,4 +1,4 @@
-import {create,jobs,hints,step,dt,tumble} from './sim.js'
+import {create,jobs,hints,step,dt,tumble,obstacleX,height} from './sim.js'
 import {build,paint} from './art.js'
 const ui=document.querySelector('main'),touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
 const fits=['Original','Bear crew','Pastry chefs','Wing hats','Royal express'],cost=[0,3,12,30,60]
@@ -50,7 +50,7 @@ function fitsMenu(){
  screen('fits',panel(total()+' stars earned','Crew outfits','<p>Earn stars to unlock new looks. Your stars stay yours.</p><div style="display:flex;gap:2vh;flex-wrap:wrap;justify-content:center;max-width:86vh">'+choices+'</div>',btn('home','Done','blue')))
 }
 function help(){
- screen('help',panel('Dispatch desk','How to deliver','<p>Move right until the centre of the tray crosses the flag. Jump just before a striped barrier. Keep the tray level and brake gently.</p><p>Solo controls the blue courier. The rear courier follows and jumps automatically. In co-op each player jumps when their own feet reach a barrier.</p><p>'+(touch?'Use the left and right sets of touch buttons.':'Solo: arrows or A D and W. Co-op: A D and W on the left, arrows on the right. Space or Esc pauses.')+'</p><p>Earn one star for delivery, one for speed and one for keeping steady without bumping a barrier.</p>',btn('home','Got it','yellow')))
+ screen('help',panel('Dispatch desk','How to deliver','<p>Move right until the centre of the tray crosses the flag. Jump just before a striped barrier. Jump the purple drums, hop over honey to avoid slowing down and cross the blue posts when they retract.</p><p>Solo controls the blue courier. The rear courier follows and jumps automatically. In co-op each player jumps when their own feet reach a barrier.</p><p>'+(touch?'Use the left and right sets of touch buttons.':'Solo: arrows or A D and W. Co-op: A D and W on the left, arrows on the right. Space or Esc pauses.')+'</p><p>Earn one star for delivery, one for speed and one for keeping steady without bumping a barrier.</p>',btn('home','Got it','yellow')))
 }
 function start(){
  s=create(num,duo);history=[];build(s,data.outfit);acc=0;hud()
@@ -156,7 +156,14 @@ function info(){
  document.getElementById('fill').style.width=Math.min(100,100*s.x/s.len)+'%'
  const c=document.getElementById('coach')
  let msg=s.t<3?(num===0?(duo?'Move right together · Jump one at a time':'Move right · Jump just before the barrier'):hints[s.job]):''
- if(s.obs.some(o=>'bm'.includes(o.kind)&&s.p.some((p,i)=>(duo||i)&&o.x-p.x<2.15&&o.x-p.x>.5&&p.ground)))msg=duo?'Jump with the courier at the barrier!':'Jump now!  ↑'
+ const near=s.obs.find(o=>'bmdg'.includes(o.kind)&&s.p.some((p,i)=>{
+ const ahead=obstacleX(o,s.t)-p.x
+ return (duo||i)&&ahead<2.15&&ahead>.5&&p.ground
+ }))
+ if(near){
+ const courier=duo?(obstacleX(near,s.t)-s.p[1].x>.5?'Right':'Left')+' courier · ':''
+ msg=courier+(near.kind==='g'&&!height(near,s.t)?'Gate down · Go!':near.kind==='d'?'Jump the drum!':near.kind==='g'?'Jump the posts!':'Jump now!  ↑')
+ }else if(s.obs.some(o=>o.kind==='h'&&s.p.some(p=>o.x-p.x<2.6&&o.x-p.x>-.9)))msg='Sticky honey · Jump or slow down'
  else if(Math.abs(s.wind)>.9)msg='Crosswind!'
  else if(risk>.72)msg='Steady the load!'
  c.hidden=!msg;c.textContent=msg
